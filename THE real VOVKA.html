@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МЕМНАЯ ПРОВЕРКА ПАРОЛЯ | Годзилла не одобрит слабое</title>
+    <style>
+        /* БАЗА – КИСЛОТНЫЙ ТРЭШ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* чтобы было "как в мемах" */
+        }
+
+        body {
+            min-height: 100vh;
+            background: repeating-linear-gradient(45deg, #ffdd77, #ffdd77 20px, #ff9933 20px, #ff9933 40px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Impact', cursive, sans-serif;
+            padding: 20px;
+            animation: bgShift 0.5s infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(15deg); }
+        }
+
+        /* КАРТОЧКА – ЭПИЧНЫЙ РАМОЧНЫЙ БЕЗДЕЛ */
+        .meme-card {
+            background: #fffbd0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,215,0,0.2) 2%, transparent 2.5%);
+            background-size: 30px 30px;
+            border-radius: 60px 20px 60px 20px;
+            border: 6px solid #ff3b3b;
+            box-shadow: 20px 20px 0 #00000055, 0 0 0 8px #ffee88, 0 0 0 12px #ff6a00;
+            max-width: 550px;
+            width: 100%;
+            padding: 1.8rem;
+            transition: all 0.2s;
+            backdrop-filter: blur(1px);
+            transform: rotate(-0.5deg);
+        }
+
+        .meme-card:hover {
+            transform: rotate(0.5deg) scale(1.01);
+        }
+
+        /* ШАПКА С ГОДЗИЛЛОЙ */
+        .godzilla-header {
+            text-align: center;
+            font-size: 3.2rem;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #e30000, #ffb347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 4px 4px 0px #ffd966;
+            margin-bottom: 0px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: #000000aa;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 100px;
+            color: #ffea80;
+            text-shadow: 3px 3px 0 #b54500;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-meme {
+            background: black;
+            color: #ffcc44;
+            font-size: 0.9rem;
+            padding: 0.4rem;
+            border-radius: 40px;
+            width: fit-content;
+            margin: 0 auto 1.5rem auto;
+            font-weight: bold;
+            transform: rotate(-1deg);
+            border: 2px dotted #f0f;
+        }
+
+        /* ПОЛЕ ВВОДА – ПАЦАНСКИЙ СТИЛЬ */
+        .input-zone {
+            background: #2e1e0e;
+            padding: 1rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+            border: 3px ridge gold;
+        }
+
+        label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffec9f;
+            text-shadow: 2px 2px 0 #7a2e00;
+            margin-bottom: 8px;
+        }
+
+        .pass-flex {
+            display: flex;
+            position: relative;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 1.2rem;
+            background: #ffffbb;
+            border: 4px solid #f00;
+            border-radius: 60px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #1f1f00;
+            outline: none;
+            transition: 0.1s linear;
+        }
+
+        input:focus {
+            background: #ffff77;
+            border-color: #ff7700;
+            transform: scale(0.99);
+        }
+
+        .eye-btn {
+            background: #ffaa33;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            border-radius: 100px;
+            width: 52px;
+            height: 52px;
+            font-weight: bold;
+            transition: 0.1s;
+            box-shadow: 2px 2px 0 #5a2a00;
+        }
+
+        .eye-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        /* ШКАЛА СИЛЫ – "ШКАЛА ГНЕВА ГОДЗИЛЛЫ" */
+        .meme-meter {
+            margin: 20px 0 10px;
+        }
+
+        .meter-bar-bg {
+            background: #321f0e;
+            border-radius: 40px;
+            height: 28px;
+            border: 2px solid #ffb347;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            width: 0%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, red, orange, yellow, green);
+            transition: width 0.25s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: inset 0 1px 4px white;
+        }
+
+        .strength-meme-text {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            background: #000000aa;
+            padding: 6px 12px;
+            border-radius: 30px;
+            margin-top: 10px;
+            color: #ffd966;
+            font-size: 0.9rem;
+        }
+
+        /* ЧЕК-ЛИСТ МЕМНЫХ ПРАВИЛ */
+        .rules {
+            background: #202010dd;
+            border-left: 15px solid #ffae00;
+            border-radius: 30px;
+            padding: 12px 18px;
+            margin: 20px 0;
+            backdrop-filter: blur(5px);
+        }
+
+        .rules p {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #ffb347;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .req-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            list-style: none;
+        }
+
+        .req-list li {
+            background: #2c2c1a;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #f0bc6e;
+            transition: all 0.2s;
+            border: 1px solid #ffb347;
+        }
+
+        .req-list li.valid {
+            background: #2a8230;
+            color: #ffffb0;
+            text-decoration: line-through;
+            text-decoration-thickness: 2px;
+            text-decoration-color: #ffd966;
+            border-color: #aaffaa;
+            transform: scale(1.02);
+        }
+
+        /* КНОПКА – ПРОВЕРКА НА ЛАВЕ */
+        .meme-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff7e05, #ff2200);
+            border: none;
+            padding: 14px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Comic Neue', monospace;
+            color: #ffffaa;
+            text-shadow: 2px 2px 0 #820000;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.05s linear;
+            box-shadow: 0 6px 0 #6b2e00;
+        }
+
+        .meme-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #6b2e00;
+        }
+
+        /* ФУТЕР С МЕМАСАМИ */
+        .meme-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.75rem;
+            background: black;
+            display: inline-block;
+            width: auto;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: #ffe6aa;
+            font-weight: bold;
+        }
+
+        /* ДИНАМИЧЕСКАЯ АНИМАЦИЯ ДЛЯ СЛАБЫХ ПАРОЛЕЙ */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            25% { transform: translate(-1px, -1px); }
+            50% { transform: translate(1px, 0px); }
+            100% { transform: translate(0, 1px); }
+        }
+
+        .shake-effect {
+            animation: shake 0.2s infinite;
+        }
+
+        /* мемные картинки текстом */
+        .godzilla-emoj {
+            font-size: 3rem;
+            filter: drop-shadow(2px 2px 0px red);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="meme-card">
+    <div class="godzilla-header">
+        <span class="godzilla-emoj">🦖🔥</span>
+        <h1>ГОДЗИЛЛА-ПРОВЕРКА</h1>
+        <span class="godzilla-emoj">🔥🐉</span>
+    </div>
+    <div class="sub-meme">
+        ⚠️ ЕСЛИ ПАРОЛЬ СЛАБЫЙ — ГОДЗИЛЛА РАЗНЕСЁТ ТОКИО ⚠️
+    </div>
+
+    <div class="input-zone">
+        <label>🤘 ВПИШИ ПАРОЛЬ, ЧУВАК 🤘</label>
+        <div class="pass-flex">
+            <input type="password" id="memePassword" placeholder="например: Godzilla_2025!" autocomplete="off">
+            <button class="eye-btn" id="memeEye">👁️</button>
+        </div>
+
+        <!-- ШКАЛА МЕМНОЙ СИЛЫ -->
+        <div class="meme-meter">
+            <div class="meter-bar-bg">
+                <div class="meter-fill" id="memeFillBar"></div>
+            </div>
+            <div class="strength-meme-text">
+                <span id="memeStrengthLabel">💀 РЕЙТИНГ: НЕТ ПАРОЛЯ</span>
+                <span id="memeExtra">🤡</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="rules">
+        <p>🧠 ПРАВИЛА ДЛЯ КРУТОГО ПАРОЛЯ (ЧТОБ ГОДЗИЛЛА НЕ ПЛАКАЛ):</p>
+        <ul class="req-list" id="memeReqList">
+            <li id="reqLen">🔹 8+ символов</li>
+            <li id="reqNum">🔹 Цифра есть</li>
+            <li id="reqUp">🔹 ЗАГЛАВНАЯ буква</li>
+            <li id="reqSpec">🔹 Спецсимвол !@#$%^&*</li>
+        </ul>
+    </div>
+
+    <button class="meme-btn" id="checkMemeBtn">🔥 ПРОВЕРИТЬ, НЕ ЛАЖА ЛИ? 🔥</button>
+    <div class="meme-footer">
+        💩 СЛАБЫЙ ПАРОЛЬ = БУБА ГРУСТИТ 💩
+    </div>
+</div>
+
+<script>
+    // ЭЛЕМЕНТЫ
+    const passwordField = document.getElementById('memePassword');
+    const eyeBtn = document.getElementById('memeEye');
+    const fillBar = document.getElementById('memeFillBar');
+    const strengthLabel = document.getElementById('memeStrengthLabel');
+    const extraSpan = document.getElementById('memeExtra');
+    const checkBtn = document.getElementById('checkMemeBtn');
+
+    // ЭЛЕМЕНТЫ ПРАВИЛ
+    const reqLenEl = document.getElementById('reqLen');
+    const reqNumEl = document.getElementById('reqNum');
+    const reqUpEl = document.getElementById('reqUp');
+    const reqSpecEl = document.getElementById('reqSpec');
+
+    // ФУНКЦИЯ ОБНОВЛЕНИЯ ПРАВИЛ
+    function updateRules(password) {
+        const lenOk = password.length >= 8;
+        const numOk = /[0-9]/.test(password);
+        const upperOk = /[A-Z]/.test(password);
+        const specialOk = /[!@#$%^&*]/.test(password);
+
+        setRuleStatus(reqLenEl, lenOk, '🔹 8+ символов', '✅ 8+ круто');
+        setRuleStatus(reqNumEl, numOk, '🔹 Цифра есть', '✅ Цифра есть');
+        setRuleStatus(reqUpEl, upperOk, '🔹 ЗАГЛАВНАЯ буква', '✅ Есть заглавная');
+        setRuleStatus(reqSpecEl, specialOk, '🔹 Спецсимвол !@#$%^&*', '✅ Есть спецсимвол');
+
+        return { lenOk, numOk, upperOk, specialOk };
+    }
+
+    function setRuleStatus(element, isValid, failText, successText) {
+        if (isValid) {
+            if (!element.classList.contains('valid')) {
+                element.classList.add('valid');
+                element.innerHTML = successText;
+            }
+        } else {
+            if (element.classList.contains('valid')) {
+                element.classList.remove('valid');
+                element.innerHTML = failText;
+            }
+        }
+    }
+
+    // РАСЧЁТ СИЛЫ (0-4) + МЕМНЫЕ ФРАЗЫ
+    function calculateMemeStrength(password) {
+        if (!password) return { score: 0, phrase: '💀 ПУСТОТА', extra: '🤡 годзилла зевнул' };
+        const { lenOk, numOk, upperOk, specialOk } = updateRules(password);
+        let score = 0;
+        if (lenOk) score++;
+        if (numOk) score++;
+        if (upperOk) score++;
+        if (specialOk) score++;
+
+        let phrase = '';
+        let extra = '';
+        let percent = 0;
+        let barColor = '';
+
+        switch(score) {
+            case 0: 
+                phrase = '💩 ГОВНО-ПАРОЛЬ'; 
+                extra = '😭 ГОДЗИЛЛА ПЛАЧЕТ'; 
+                percent = 10;
+                barColor = '#b30000';
+                break;
+            case 1: 
+                phrase = '🧻 ОДНОРАЗОВЫЙ'; 
+                extra = '🐣 цыплёнок лапшой'; 
+                percent = 30;
+                barColor = '#e34d00';
+                break;
+            case 2: 
+                phrase = '🤨 НУ ТАКОЕ...'; 
+                extra = '😑 годзилла грустит'; 
+                percent = 55;
+                barColor = '#ffb347';
+                break;
+            case 3: 
+                phrase = '😎 ПОЧТИ КАЧОК'; 
+                extra = '🦖 годзилла кивает'; 
+                percent = 80;
+                barColor = '#6ac46e';
+                break;
+            case 4: 
+                phrase = '🏆 БРО, ТЫ ЛЕГЕНДА!'; 
+                extra = '🔥 ГОДЗИЛЛА ОДОБРЯЕТ 🔥'; 
+                percent = 100;
+                barColor = '#2ecc2e';
+                break;
+            default: 
+                phrase = '???'; extra = '???';
+                percent = 0;
+        }
+
+        fillBar.style.width = `${percent}%`;
+        fillBar.style.background = barColor;
+        return { score, phrase, extra };
+    }
+
+    function refreshMeter() {
+        const password = passwordField.value;
+        if (password === '') {
+            fillBar.style.width = '0%';
+            strengthLabel.innerText = '💀 РЕЙТИНГ: НЕТ ПАРОЛЯ';
+            extraSpan.innerText = '🤡 введи что-нибудь';
+            // сбросим правила в неактив
+            updateRules('');
+            return;
+        }
+        const { phrase, extra } = calculateMemeStrength(password);
+        strengthLabel.innerText = `⚡ ${phrase}`;
+        extraSpan.innerText = extra;
+    }
+
+    // ДОБАВЛЯЕМ ТРЯСКУ ЕСЛИ ПАРОЛЬ СЛАБЫЙ (score 0-1)
+    function applyShakeIfWeak() {
+        const pass = passwordField.value;
+        if (!pass) {
+            document.querySelector('.meme-card').classList.remove('shake-effect');
+            return;
+        }
+        let score = 0;
+        if (pass.length >= 8) score++;
+        if (/[0-9]/.test(pass)) score++;
+        if (/[A-Z]/.test(pass)) score++;
+        if (/[!@#$%^&*]/.test(pass)) score++;
+        
+        if (score <= 1) {
+            document.querySelector('.meme-card').classList.add('shake-effect');
+        } else {
+            document.querySelector('.meme-card').classList.remove('shake-effect');
+        }
+    }
+
+    // СОБЫТИЕ ВВОДА
+    passwordField.addEventListener('input', () => {
+        refreshMeter();
+        applyShakeIfWeak();
+    });
+
+    // КНОПКА ПРОВЕРКИ – МЕМНЫЙ АЛЕРТ
+    function showMemeAlert() {
+        const password = passwordField.value;
+        if (!password) {
+            alert('🦖 ГОДЗИЛЛА ГОВОРИТ: "ВВЕДИ ПАРОЛЬ, ЧЕЛ!" 🦖');
+            return;
+        }
+        const { lenOk, numOk, upperOk, specialOk } = updateRules(password);
+        const allValid = lenOk && numOk && upperOk && specialOk;
+        if (allValid) {
+            alert('✅🔥 УРА! ТВОЙ ПАРОЛЬ – РАКЕТА! ГОДЗИЛЛА РАД, ТОКИО СПАСЕНО! 🔥✅');
+        } else {
+            let missing = [];
+            if (!lenOk) missing.push('🔸 хотя бы 8 символов');
+            if (!numOk) missing.push('🔸 добавить цифру');
+            if (!upperOk) missing.push('🔸 заглавную букву');
+            if (!specialOk) missing.push('🔸 спецсимвол (!@#$%^&*)');
+            alert(`❌💀 ГОДЗИЛЛА В ГНЕВЕ! ПАРОЛЬ СЛАБЫЙ!\nЧего не хватает:\n${missing.join('\n')}\n\nИсправляй, пока не поздно! 💀❌`);
+        }
+    }
+
+    checkBtn.addEventListener('click', showMemeAlert);
+
+    // ПОКАЗАТЬ/СКРЫТЬ ПАРОЛЬ
+    eyeBtn.addEventListener('click', () => {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        eyeBtn.innerText = type === 'password' ? '👁️' : '🙈';
+    });
+
+    // ИНИЦИАЛИЗАЦИЯ
+    refreshMeter();
+    applyShakeIfWeak();
+</script>
+</body>
+</html>
